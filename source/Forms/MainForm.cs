@@ -20,6 +20,7 @@ public sealed class MainForm : Form
     private readonly Label _accountStatus = new();
     private readonly Label _loginStatus = new();
     private readonly Panel _answerPanel = new();
+    private Panel? _loginCard;
     private readonly Button _loginButton = new();
     private readonly TextBox _destinationBox = new();
     private readonly CheckBox[] _categoryChecks = new CheckBox[Categories.Length];
@@ -118,26 +119,28 @@ public sealed class MainForm : Form
         settings.Controls.Add(BuildLoginCard());
         settings.Controls.Add(BuildDestinationCard());
         settings.Controls.Add(BuildCategoriesCard());
-        settings.Controls.Add(BuildControlsCard());
 
         var dashboard = new TableLayoutPanel
         {
             Dock = DockStyle.Fill,
             ColumnCount = 1,
-            RowCount = 2,
+            RowCount = 3,
             Padding = new Padding(10, 0, 0, 0),
             BackColor = BackColor
         };
-        dashboard.RowStyles.Add(new RowStyle(SizeType.Absolute, 190));
+        dashboard.RowStyles.Add(new RowStyle(SizeType.Absolute, 158));
+        dashboard.RowStyles.Add(new RowStyle(SizeType.Absolute, 102));
         dashboard.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
         split.Panel2.Controls.Add(dashboard);
         dashboard.Controls.Add(BuildProgressCard(), 0, 0);
-        dashboard.Controls.Add(BuildActivityCard(), 0, 1);
+        dashboard.Controls.Add(BuildControlsCard(), 0, 1);
+        dashboard.Controls.Add(BuildActivityCard(), 0, 2);
     }
 
     private Control BuildLoginCard()
     {
-        var card = CreateCard("Telegram account", 355);
+        var card = CreateCard("Telegram account", 305);
+        _loginCard = card;
         var body = CardBody(card);
 
         _accountStatus.Text = "Not connected";
@@ -195,7 +198,10 @@ public sealed class MainForm : Form
     {
         var card = CreateCard("Archive destination", 112);
         var body = CardBody(card);
-        var row = new TableLayoutPanel { Dock = DockStyle.Top, Height = 34, ColumnCount = 2, RowCount = 1 };
+        var layout = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 2, Margin = Padding.Empty };
+        layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 34));
+        layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 24));
+        var row = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 1, Margin = Padding.Empty };
         row.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
         row.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 82));
         _destinationBox.Dock = DockStyle.Fill;
@@ -206,19 +212,25 @@ public sealed class MainForm : Form
         browse.FlatAppearance.BorderColor = Color.FromArgb(215, 222, 231);
         browse.Click += BrowseButton_Click;
         row.Controls.Add(browse, 1, 0);
-        AddDockedTop(body, row);
-        var note = new Label { Text = "The archive database, media, JSON and HTML stay in this folder.", Dock = DockStyle.Top, Height = 24, ForeColor = Color.FromArgb(114, 126, 143), Font = new Font("Segoe UI", 8F) };
-        AddDockedTop(body, note);
+        var note = new Label { Text = "The archive database, media, JSON and HTML stay in this folder.", Dock = DockStyle.Fill, ForeColor = Color.FromArgb(114, 126, 143), Font = new Font("Segoe UI", 8F), AutoEllipsis = true };
+        layout.Controls.Add(row, 0, 0);
+        layout.Controls.Add(note, 0, 1);
+        body.Controls.Add(layout);
         return card;
     }
 
     private Control BuildCategoriesCard()
     {
-        var card = CreateCard("Media categories", 158);
+        var card = CreateCard("Media categories", 190);
         var body = CardBody(card);
-        var grid = new TableLayoutPanel { Dock = DockStyle.Top, Height = 76, ColumnCount = 2, RowCount = 4 };
+        var layout = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 2, Margin = Padding.Empty };
+        layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 100));
+        layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 28));
+        var grid = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 4, Margin = Padding.Empty };
         grid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
         grid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
+        for (var i = 0; i < 4; i++)
+            grid.RowStyles.Add(new RowStyle(SizeType.Absolute, 25));
         for (var i = 0; i < Categories.Length; i++)
         {
             var check = new CheckBox
@@ -232,21 +244,23 @@ public sealed class MainForm : Form
             _categoryChecks[i] = check;
             grid.Controls.Add(check, i % 2, i / 2);
         }
-        AddDockedTop(body, grid);
-        var note = new Label { Text = "Text messages and links are always included in metadata exports.", Dock = DockStyle.Top, Height = 28, ForeColor = Color.FromArgb(114, 126, 143), Font = new Font("Segoe UI", 8F) };
-        AddDockedTop(body, note);
+        var note = new Label { Text = "Text messages and links are always included in metadata exports.", Dock = DockStyle.Fill, ForeColor = Color.FromArgb(114, 126, 143), Font = new Font("Segoe UI", 8F), AutoEllipsis = true };
+        layout.Controls.Add(grid, 0, 0);
+        layout.Controls.Add(note, 0, 1);
+        body.Controls.Add(layout);
         return card;
     }
 
     private Control BuildControlsCard()
     {
-        var card = CreateCard("Backup controls", 160);
+        var card = CreateCard("Backup controls", 102);
+        card.Dock = DockStyle.Fill;
         var body = CardBody(card);
-        var grid = new TableLayoutPanel { Dock = DockStyle.Top, Height = 70, ColumnCount = 2, RowCount = 2 };
-        grid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
-        grid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
-        grid.RowStyles.Add(new RowStyle(SizeType.Percent, 50));
-        grid.RowStyles.Add(new RowStyle(SizeType.Percent, 50));
+        var row = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 5, RowCount = 1, Padding = new Padding(0, 2, 0, 0) };
+        for (var i = 0; i < 4; i++)
+            row.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 18.5F));
+        row.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 26));
+        row.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
         ConfigurePrimaryButton(_startButton, "Start backup");
         ConfigureSecondaryButton(_pauseButton, "Pause");
         ConfigureSecondaryButton(_resumeButton, "Resume");
@@ -257,21 +271,25 @@ public sealed class MainForm : Form
         _resumeButton.Click += ResumeButton_Click;
         _stopButton.Click += StopButton_Click;
         _exportButton.Click += ExportButton_Click;
-        grid.Controls.Add(_startButton, 0, 0);
-        grid.Controls.Add(_pauseButton, 1, 0);
-        grid.Controls.Add(_resumeButton, 0, 1);
-        grid.Controls.Add(_stopButton, 1, 1);
-        AddDockedTop(body, grid);
-        _exportButton.Dock = DockStyle.Top;
-        _exportButton.Height = 30;
-        AddDockedTop(body, _exportButton);
+        _startButton.Dock = DockStyle.Fill;
+        _pauseButton.Dock = DockStyle.Fill;
+        _resumeButton.Dock = DockStyle.Fill;
+        _stopButton.Dock = DockStyle.Fill;
+        _exportButton.Dock = DockStyle.Fill;
+        row.Controls.Add(_startButton, 0, 0);
+        row.Controls.Add(_pauseButton, 1, 0);
+        row.Controls.Add(_resumeButton, 2, 0);
+        row.Controls.Add(_stopButton, 3, 0);
+        row.Controls.Add(_exportButton, 4, 0);
+        body.Controls.Add(row);
         SetBackupButtonState(running: false, paused: false);
         return card;
     }
 
     private Control BuildProgressCard()
     {
-        var card = CreateCard("Backup progress", 170);
+        var card = CreateCard("Backup progress", 158);
+        card.Dock = DockStyle.Fill;
         var body = CardBody(card);
         _backupStatus.Text = "Ready. Connect a Telegram account to begin.";
         _backupStatus.Dock = DockStyle.Top;
@@ -343,9 +361,20 @@ public sealed class MainForm : Form
 
     private static Control CardBody(Panel card)
     {
-        var body = new Panel { Dock = DockStyle.Fill, BackColor = Color.White };
+        const int titleHeight = 28;
+        var body = new Panel { BackColor = Color.White };
+        void LayoutBody()
+        {
+            body.Bounds = new Rectangle(
+                card.Padding.Left,
+                card.Padding.Top + titleHeight,
+                Math.Max(0, card.ClientSize.Width - card.Padding.Horizontal),
+                Math.Max(0, card.ClientSize.Height - card.Padding.Vertical - titleHeight));
+        }
+
         card.Controls.Add(body);
-        body.SendToBack();
+        card.Resize += (_, _) => LayoutBody();
+        LayoutBody();
         return body;
     }
 
@@ -447,6 +476,8 @@ public sealed class MainForm : Form
             if (nextStep is null)
             {
                 _answerPanel.Visible = false;
+                if (_loginCard is not null)
+                    _loginCard.Height = 305;
                 _answerBox.Clear();
                 _loginButton.Text = "Connected";
                 _accountStatus.Text = $"Connected as {_session.AccountName}";
@@ -456,6 +487,8 @@ public sealed class MainForm : Form
             }
 
             _answerPanel.Visible = true;
+            if (_loginCard is not null)
+                _loginCard.Height = 365;
             _answerBox.Clear();
             _answerLabel.Text = nextStep switch
             {
