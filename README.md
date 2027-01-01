@@ -1,10 +1,10 @@
 # Telegram Saved Messages Archiver
 
-A Windows Forms desktop app for creating a local archive of the signed-in Telegram account's Saved Messages.
+A Windows Presentation Foundation desktop app for creating a local archive of the signed-in Telegram account's Saved Messages.
 
 ## Build and run
 
-Requirements: Windows and the .NET 10 SDK.
+Requirements to run: Windows and the .NET 10 Desktop Runtime. The .NET 10 SDK is required to build the project.
 
 ```powershell
 dotnet restore
@@ -13,6 +13,8 @@ dotnet run
 ```
 
 The project pins WTelegramClient 4.4.13 and Microsoft.Data.Sqlite 10.0.16. WTelegramClient is used as a personal-account MTProto client; this is not a Bot API application.
+
+The application uses WPF device-independent units, layout rounding, and a Per-Monitor V2 DPI manifest with a Per-Monitor fallback. Windows can rescale the window when it moves between displays with different scaling settings. Settings remain vertically scrollable on smaller effective desktop sizes.
 
 ## First sign-in
 
@@ -37,4 +39,4 @@ WTelegramClient automatically retries short flood waits (under its default 60 se
 
 ## Verification status
 
-Package restore and the Release build passed with zero warnings and errors, and the Windows Forms app launched for a visual check. Live Telegram authentication and Saved Messages retrieval were not exercised because they require the user's own API credentials and account.
+The Release build succeeded and the WPF app launched for a visual check. NuGet reported NU1900 because its vulnerability service could not be reached in the build environment. Live Telegram authentication and Saved Messages retrieval were not exercised because they require the user's own API credentials and account.
