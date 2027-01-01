@@ -1,0 +1,16 @@
+{
+  "version": 2,
+  "dgSpecHash": "nNaDtnSUIDo=",
+  "success": true,
+  "projectFilePath": "C:\\Users\\fonse\\Documents\\Codex\\2026-12-21\\build-a-windows-desktop-application-called\\outputs\\TelegramSavedMessagesArchiver\\TelegramSavedMessagesArchiver.csproj",
+  "expectedPackageFiles": [
+    "C:\\Users\\fonse\\.nuget\\packages\\microsoft.data.sqlite\\10.0.16\\microsoft.data.sqlite.10.0.16.nupkg.sha512",
+    "C:\\Users\\fonse\\.nuget\\packages\\microsoft.data.sqlite.core\\10.0.16\\microsoft.data.sqlite.core.10.0.16.nupkg.sha512",
+    "C:\\Users\\fonse\\.nuget\\packages\\sqlitepclraw.bundle_e_sqlite3\\2.1.14\\sqlitepclraw.bundle_e_sqlite3.2.1.14.nupkg.sha512",
+    "C:\\Users\\fonse\\.nuget\\packages\\sqlitepclraw.core\\2.1.14\\sqlitepclraw.core.2.1.14.nupkg.sha512",
+    "C:\\Users\\fonse\\.nuget\\packages\\sqlitepclraw.lib.e_sqlite3\\2.1.14\\sqlitepclraw.lib.e_sqlite3.2.1.14.nupkg.sha512",
+    "C:\\Users\\fonse\\.nuget\\packages\\sqlitepclraw.provider.e_sqlite3\\2.1.14\\sqlitepclraw.provider.e_sqlite3.2.1.14.nupkg.sha512",
+    "C:\\Users\\fonse\\.nuget\\packages\\wtelegramclient\\4.4.13\\wtelegramclient.4.4.13.nupkg.sha512"
+  ],
+  "logs": []
+}
