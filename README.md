@@ -20,7 +20,7 @@ The application uses WPF device-independent units, layout rounding, and a Per-Mo
 
 Enter the API ID and API hash from [Telegram's API development tools](https://my.telegram.org/apps), then enter your phone number. The app follows WTelegramClient's `Login(...)` challenge flow for Telegram verification codes and, when needed, two-step verification or email prompts.
 
-API credentials are protected with Windows DPAPI for the current Windows user. WTelegramClient keeps its encrypted session under `%LOCALAPPDATA%\TelegramSavedMessagesArchiver\sessions`. The app does not send session files, archive files, or credentials to another service. Verification codes and passwords are held only for their current sign-in step and are not logged or persisted.
+API credentials and the phone number are protected with Windows DPAPI for the current Windows user. WTelegramClient keeps its encrypted session under `%LOCALAPPDATA%\TelegramSavedMessagesArchiver\sessions`. The app does not send session files, archive files, or credentials to another service. Verification codes and passwords are held only for their current sign-in step and are not logged or persisted.
 
 ## Archive layout
 
@@ -33,10 +33,16 @@ The selected destination contains:
 
 Messages and links are exported regardless of the selected media categories. Downloads run one at a time. Telegram history is read in pages of at most 100 messages. Media bytes are streamed to a temporary `.part` file in 512 KB chunks; the file is renamed after the transfer completes. The MTProto file API uses chunked `upload.getFile` requests; the Bot API's 20 MB `getFile` limit does not apply to this personal-account client.
 
-If a transfer is interrupted, the SQLite row and `.part` file are retained for the next run. WTelegramClient's public `DownloadFileAsync` helper starts at offset zero, so the app re-reads earlier chunks and discards them while keeping the existing partial output. This preserves data correctly but may repeat network traffic after a restart. A completed file is skipped when the database and local file agree.
+If a transfer is interrupted, the SQLite row and `.part` file are retained for the next run. WTelegramClient's public `DownloadFileAsync` helper starts at offset zero, so the app re-reads earlier chunks and discards them while keeping the existing partial output. This preserves data correctly but may repeat network traffic after a restart.
 
-WTelegramClient automatically retries short flood waits (under its default 60 second threshold). The app logs and waits out longer Telegram flood waits with a cancelable delay.
+The selected destination and media categories are saved locally in `%LOCALAPPDATA%\TelegramSavedMessagesArchiver\settings.json`. On startup, the app reads the run state and checks completed files against the Telegram-reported size, the recorded byte count, and a streamed SHA-256 digest. Missing, truncated, or changed files are marked for recovery. When the client re-reads a partial file, its existing prefix is compared byte-for-byte with Telegram before more bytes are appended.
+
+The hash is a local integrity record; Telegram does not provide a comparable per-file digest through this download flow. File length checks and the resume prefix comparison catch incomplete transfers, while the stored digest catches local changes after the file was completed. The app does not claim to prove a file against a Telegram-provided hash.
+
+The main backup action changes to **Resume backup** when the local database shows an interrupted or incomplete run. Account, destination, and category settings are locked while a backup is active. Stop ends it and unlocks those settings; Force End also disposes the active MTProto client connection if a request is stuck. Help describes recovery and the supported flow. Delete archive asks for two separate confirmations, then removes the database, exports, and media/partial files referenced by that database.
+
+WTelegramClient automatically retries short flood waits (under its default 60 second threshold). The app logs and waits out longer Telegram flood waits with a cancelable delay. Requests are kept sequential; Force End closes the current client connection and does not bypass a Telegram wait or rate limit.
 
 ## Verification status
 
-The Release build succeeded and the WPF app launched for a visual check. NuGet reported NU1900 because its vulnerability service could not be reached in the build environment. Live Telegram authentication and Saved Messages retrieval were not exercised because they require the user's own API credentials and account.
+The Release build succeeded with no warnings or errors. The WPF app was launched for a visual check of the recovery state, disabled settings, and button labels. Live Telegram authentication, an actual resume, and the destructive delete flow were not exercised because they require the user's account or would alter the user's existing archive.
