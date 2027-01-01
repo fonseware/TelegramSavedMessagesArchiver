@@ -1,0 +1,40 @@
+# Telegram Saved Messages Archiver
+
+A Windows Forms desktop app for creating a local archive of the signed-in Telegram account's Saved Messages.
+
+## Build and run
+
+Requirements: Windows and the .NET 10 SDK.
+
+```powershell
+dotnet restore
+dotnet build -c Release
+dotnet run
+```
+
+The project pins WTelegramClient 4.4.13 and Microsoft.Data.Sqlite 10.0.16. WTelegramClient is used as a personal-account MTProto client; this is not a Bot API application.
+
+## First sign-in
+
+Enter the API ID and API hash from [Telegram's API development tools](https://my.telegram.org/apps), then enter your phone number. The app follows WTelegramClient's `Login(...)` challenge flow for Telegram verification codes and, when needed, two-step verification or email prompts.
+
+API credentials are protected with Windows DPAPI for the current Windows user. WTelegramClient keeps its encrypted session under `%LOCALAPPDATA%\TelegramSavedMessagesArchiver\sessions`. The app does not send session files, archive files, or credentials to another service. Verification codes and passwords are held only for their current sign-in step and are not logged or persisted.
+
+## Archive layout
+
+The selected destination contains:
+
+- `archive.db` — SQLite message metadata, download state, and activity records.
+- `media\` — downloaded media, using the original document filename where Telegram provides one.
+- `messages.json` — message metadata and download records.
+- `index.html` — a local browsable archive with media playback where supported by the browser.
+
+Messages and links are exported regardless of the selected media categories. Downloads run one at a time. Telegram history is read in pages of at most 100 messages. Media bytes are streamed to a temporary `.part` file in 512 KB chunks; the file is renamed after the transfer completes. The MTProto file API uses chunked `upload.getFile` requests; the Bot API's 20 MB `getFile` limit does not apply to this personal-account client.
+
+If a transfer is interrupted, the SQLite row and `.part` file are retained for the next run. WTelegramClient's public `DownloadFileAsync` helper starts at offset zero, so the app re-reads earlier chunks and discards them while keeping the existing partial output. This preserves data correctly but may repeat network traffic after a restart. A completed file is skipped when the database and local file agree.
+
+WTelegramClient automatically retries short flood waits (under its default 60 second threshold). The app logs and waits out longer Telegram flood waits with a cancelable delay.
+
+## Verification status
+
+Package restore and the Release build passed with zero warnings and errors, and the Windows Forms app launched for a visual check. Live Telegram authentication and Saved Messages retrieval were not exercised because they require the user's own API credentials and account.
